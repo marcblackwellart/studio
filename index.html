@@ -195,10 +195,12 @@ const fl=new T.Mesh(new T.PlaneGeometry(12,10),new T.MeshStandardMaterial({map:t
 const ce=new T.Mesh(new T.PlaneGeometry(12,10),M('#2a221d'));ce.rotation.x=PI/2;ce.position.y=4;S.add(ce);
 for(let i=-5;i<=5;i+=2.5)B(.22,.24,10,'#5b3d26',i,3.88,0);
 {const bm=brick(4.4);bm.color.set('#4a4246');B(4.4,4,.2,bm,3.8,2,-5.1)}
-function graf(w,h,seed){const c=cv(Math.round(w*170),Math.round(h*170)),x=c.getContext('2d'),r=rng(seed),W=c.width,H=c.height;x.fillStyle='#1d1b20';x.fillRect(0,0,W,H);for(let i=0;i<W*2;i++){x.fillStyle=`rgba(255,255,255,${r()*.025})`;x.fillRect(r()*W,r()*H,3,3)}
- for(let i=0;i<16;i++){const g=x.createRadialGradient(0,0,0,0,0,1),col=POSCA[Math.floor(r()*6)];x.save();x.translate(r()*W,r()*H);x.scale(80+r()*220,60+r()*160);g.addColorStop(0,col+'99');g.addColorStop(1,col+'00');x.fillStyle=g;x.beginPath();x.arc(0,0,1,0,PI*2);x.fill();x.restore()}
- const words=['MARC','LOVE LA','DAMAGED','DIGI ILLS','STAY HUMBLE','MB','ART NITE'];const n=Math.max(1,Math.round(w/3.4)),sl=W/n;for(let i=0;i<n;i++){const t=words[(seed+i*3)%words.length];x.font='900 100px Impact,Archivo,sans-serif';const m=x.measureText(t).width,fs=Math.min(150,100*sl*.8/m),tw2=m*fs/100,X=i*sl+(sl-tw2)/2,Y=H*.42+r()*H*.3;x.save();x.translate(X,Y);x.rotate((r()-.5)*.12);x.font=`900 ${fs}px Impact,Archivo,sans-serif`;x.lineJoin='round';x.lineWidth=fs*.16;x.strokeStyle='#111';x.strokeText(t,0,0);x.fillStyle=POSCA[Math.floor(r()*6)];x.fillText(t,0,0);for(let k=0;k<5;k++)x.fillRect(r()*tw2,fs*.05,4,20+r()*50);x.restore()}
- for(let i=0;i<7;i++){x.strokeStyle=r()<.5?'#111':POSCA[Math.floor(r()*6)];x.lineWidth=3+r()*4;x.lineCap='round';x.beginPath();let X=r()*W,Y=20+r()*H*.2;x.moveTo(X,Y);for(let k=0;k<6;k++){X+=(r()-.3)*50;Y+=(r()-.5)*40;x.lineTo(X,Y)}x.stroke()}return c}
+function graf(w,h,seed){const c=cv(Math.round(w*170),Math.round(h*170)),x=c.getContext('2d'),r=rng(seed*13+7),W=c.width,H=c.height;x.fillStyle='#1d1b20';x.fillRect(0,0,W,H);for(let i=0;i<W*2;i++){x.fillStyle=`rgba(255,255,255,${r()*.02})`;x.fillRect(r()*W,r()*H,3,3)}
+ const g=x.createLinearGradient(0,H*.8,0,H);g.addColorStop(0,'#1d1b2000');g.addColorStop(1,'#0e0d10');x.fillStyle=g;x.fillRect(0,H*.8,W,H*.2);
+ const n=Math.round(w*1.3);for(let i=0;i<n;i++){const col=POSCA[Math.floor(r()*6)],cx=r()*W,cy=H*(.62+r()*.33),rad=8+r()*34;x.fillStyle=col;x.globalAlpha=.85;x.beginPath();x.ellipse(cx,cy,rad,rad*(.6+r()*.5),r()*3,0,PI*2);x.fill();
+  for(let k=0;k<10;k++){const a=r()*PI*2,d=rad*(1.2+r()*2.2);x.beginPath();x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d*.7,1.5+r()*5,0,PI*2);x.fill()}
+  if(r()<.4){x.fillRect(cx-2,cy,4,20+r()*60);x.beginPath();x.arc(cx,cy+40,4,0,PI*2);x.fill()}x.globalAlpha=1}
+ return c}
 const gm=(w,s)=>new T.MeshStandardMaterial({map:tex(graf(w,4,s)),roughness:.95});
 const pix=(c,f=1)=>{let d=c;if(f<1){d=cv(Math.round(c.width*f),Math.round(c.height*f));const x=d.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,d.width,d.height)}const t=new T.CanvasTexture(d);t.encoding=T.sRGBEncoding;t.magFilter=T.NearestFilter;t.minFilter=T.LinearFilter;t.generateMipmaps=false;return t};
 const gp=(w,sd,x,z,ry)=>{const m=new T.Mesh(new T.PlaneGeometry(w,4),new T.MeshStandardMaterial({map:pix(graf(w,4,sd),.25),roughness:.95}));m.position.set(x,2,z);m.rotation.y=ry;S.add(m)};
@@ -280,6 +282,9 @@ function easel(x,z,ry,seed){const g=new T.Group();g.position.set(x,0,z);g.rotati
  for(let i=0;i<4;i++)CY(.012,.012,.13,POSCA[i],-.3+i*.08,.9,.08,g,6).rotation.z=PI/2}
 easel(-1.2,-3.5,.25,1);easel(1,-1.2,-.5,2);easel(-.2,3.7,PI-.3,3);
 [[5.92,1.1,-3.5,-PI/2,1.4,1.9,4],[5.92,.8,-2.1,-PI/2,1.1,1.4,5],[2.6,1,4.92,PI,1.6,1.8,6],[1.2,.75,4.92,PI,1.2,1.3,7],[-5.92,.7,-3,PI/2,1,1.2,8]].forEach(([x,y,z,ry,w,h,s])=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;S.add(g);const m=canvasArt(w,h,s,g);m.position.set(0,h/2+.02,.12);m.rotation.x=-.1});
+/* canvas stacks */
+[[-5.93,-.2,PI/2,0],[-5.93,4.2,PI/2,3],[-.8,4.93,PI,6],[3.4,4.93,PI,9],[5.93,1.6,-PI/2,12],[5.93,-4.3,-PI/2,15]].forEach(([x,z,ry,sd])=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;S.add(g);
+ for(let k=0;k<3;k++){const w=.9-k*.15,h=1.1-k*.18;const m=canvasArt(w,h,sd+k,g);m.position.set((k-1)*.12,h/2+.02,.08+k*.07);m.rotation.x=-.12}});
 /* arcade */
 const cab=new T.Group();cab.position.set(4.3,0,4.45);cab.rotation.y=PI;S.add(cab);const ak=M('#141016',{roughness:.5});
 B(.08,1.85,.75,M('#ff4f8b',{roughness:.5}),-.38,.925,0,cab);B(.08,1.85,.75,M('#ff4f8b',{roughness:.5}),.38,.925,0,cab);B(.7,.95,.7,ak,0,.475,0,cab);B(.7,1.85,.12,ak,0,.925,-.3,cab);
@@ -351,7 +356,7 @@ let run={on:false,t:0,next:6,fly:false};
 [[-4.5,-7.5],[.8,-8.2],[-2.6,-9.5]].forEach(([x,z])=>{const tr=CY(.06,.1,4.5,'#1e1424',x,2.25,z,S,6);tr.rotation.z=.05;for(let k=0;k<8;k++){const f=B(1.4,.03,.22,'#1e1424',x+Math.cos(k*PI/4)*.6,4.4-.15,z+Math.sin(k*PI/4)*.6);f.rotation.set(0,-k*PI/4,-.35)}});
 
 /* ---------- views ---------- */
-const VIEWS={Studio:[[4.6,2.4,4.2],[-.6,1.3,-2.4]],Desk:[[3.1,2.1,-1.7],[3.1,1.0,-3.75]],Window:[[-.8,1.75,1],[-2.4,2,-6]],Lounge:[[.6,1.7,3.2],[-3.6,.7,0]],Arcade:[[4.1,1.7,2.4],[4.3,1.3,4.5]],Gallery:[[7.3,1.7,.2],[13,1.9,-.4]],'Digi Ills':[[10,1.7,4.6],[10,1.7,11.5]]};
+const VIEWS={Studio:[[4.6,2.4,4.2],[-.6,1.3,-2.4]],Desk:[[3.1,2.1,-1.7],[3.1,1.0,-3.75]],Window:[[-.8,1.75,1],[-2.4,2,-6]],Lounge:[[.6,1.7,3.2],[-3.6,.7,0]],Arcade:[[4.1,1.7,2.4],[4.3,1.3,4.5]],Gallery:[[7.3,1.7,.2],[13,1.9,-.4]],'Digi Ills':[[10,1.7,5.6],[10,1.7,11.5]]};
 let tw=null,cur='Studio';
 function go(n){cur=n;const[p,t]=VIEWS[n];tw={t:0,p0:cam.position.clone(),t0:ctl.target.clone(),p1:new T.Vector3(...p),t1:new T.Vector3(...t)};[...document.querySelectorAll('.nav button')].forEach(b=>b.classList.toggle('on',b.dataset.v===n))}
 $('nav').innerHTML=Object.keys(VIEWS).map(k=>`<button data-v="${k}" class="${k==='Studio'?'on':''}">${k}</button>`).join('');
