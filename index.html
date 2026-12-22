@@ -77,6 +77,17 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-
 .pb{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);white-space:nowrap}
 .promo{pointer-events:auto;font:700 14px Archivo,sans-serif;background:#ff4f8b;color:#fff;border:0;padding:11px 12px;border-radius:999px;cursor:pointer;line-height:1.3;text-align:left}
 @media(max-width:600px){.top{flex-direction:column}}
+.gift{display:grid;justify-items:center;gap:18px}
+.gbox{width:120px;height:90px;position:relative;border-radius:6px;background:linear-gradient(90deg,#ff4f8b 45%,#fff 45%,#fff 55%,#ff4f8b 55%)}
+.glid{position:absolute;left:-8px;right:-8px;top:-22px;height:24px;background:#ff2f72;border-radius:6px;animation:pop .7s ease-out forwards}
+@keyframes pop{to{transform:translateY(-70px) rotate(-18deg);opacity:0}}
+.gcard{background:var(--paper);color:#1b1b1d;border-radius:14px;padding:22px 26px;text-align:center;width:min(86vw,360px);animation:rise .6s .25s both}
+@keyframes rise{from{transform:translateY(30px);opacity:0}}
+.gcard span{display:block;font-size:14px;color:#6b635a}.gcard b{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em;margin:4px 0 12px;line-height:1.05}
+.gcode{font:700 22px ui-monospace,Menlo,monospace;letter-spacing:.08em;border:2px dashed #1b1b1d;border-radius:8px;padding:10px 14px;margin-bottom:14px}
+.gact{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}.gact .buy{margin-top:0}.gact button{font:700 14px Archivo,sans-serif;border-radius:999px;border:0;background:#1b1b1d;color:#fff;padding:12px 18px;min-height:44px;cursor:pointer}
+.gcard .note{color:#6b635a}
+@media(prefers-reduced-motion:reduce){.glid,.gcard{animation:none}}
 .buy{display:inline-block;margin-top:8px;background:#ff4f8b;color:#fff;padding:12px 18px;font:700 14px Archivo,sans-serif;text-decoration:none}
 .cab{background:#141016;border:6px solid #ff4f8b;border-radius:18px;padding:14px;width:min(94vw,860px);box-shadow:0 30px 80px #000}
 .mq{background:#ffd23f;color:#141016;font:900 clamp(24px,5vw,40px) Impact,Archivo,sans-serif;text-align:center;border-radius:8px;padding:4px;margin-bottom:12px}
@@ -89,7 +100,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-
 <body>
 <canvas id="c" aria-label="3D studio"></canvas>
 <div id="load">walking in…</div>
-<div class="top"><div><h1>Marc Blackwell's studio</h1><p>Drag to look around. Tap the desk, the arcade, the dogs, or a painting.</p></div><button class="promo" id="promo">NEW BOOK: Digi Ills →</button></div>
+<div class="top"><div><h1>Marc Blackwell's studio</h1><p>Drag to look around. Tap anything, and open the presents under the tree.</p></div><button class="promo" id="promo">NEW BOOK: Digi Ills →</button></div>
 <nav class="nav" id="nav"></nav>
 <div id="toast" style="opacity:0"></div>
 <div id="ov" hidden><button class="x" id="ox" aria-label="Close">×</button><div id="ob"></div></div>
@@ -281,7 +292,8 @@ const tree=new T.Group();tree.position.set(-5,0,-3.9);S.add(tree);CY(.25,.3,.3,'
 [[.95,.9,.7],[.8,.85,1.25],[.62,.75,1.75],[.42,.65,2.2],[.24,.55,2.6]].forEach(([r,h,y])=>{const c=new T.Mesh(new T.ConeGeometry(r,h,14),M('#1f5a34',{roughness:.9}));c.position.y=y;tree.add(c)});
 const lights=[];{const r=rng(77);for(let i=0;i<70;i++){const t=r(),y=.5+t*2.35,rad=(1-t)*.9+.06,a=r()*PI*2;const m=new T.MeshBasicMaterial({color:['#ffcf6e','#ff4f8b','#7fd3ff','#fff4d6'][i%4]});const b=SP(.028,m,Math.cos(a)*rad,y,Math.sin(a)*rad,tree);lights.push(b)}}
 const star=new T.Mesh(new T.OctahedronGeometry(.13),new T.MeshBasicMaterial({color:'#ffe27a'}));star.position.y=2.95;tree.add(star);
-[[.6,.4,'#ff4f8b'],[-.5,.6,'#3a86ff'],[.2,.75,'#ffd23f'],[.8,-.2,'#2ec4b6']].forEach(([x,z,c],i)=>{const s=.22+i*.04;B(s,s,s,c,x,s/2,z,tree);B(s+.01,s+.01,.04,'#fff',x,s/2,z,tree)});
+const GIFTS=[['15% OFF','STUDIO15'],['FREE SHIPPING','STUDIOSHIP'],['20% OFF','STUDIO20'],['25% OFF','STUDIO25']];const lids=[];
+[[.6,.4,'#ff4f8b'],[-.5,.6,'#3a86ff'],[.2,.75,'#ffd23f'],[.8,-.2,'#2ec4b6']].forEach(([x,z,c],i)=>{const s=.22+i*.04,g=new T.Group();g.position.set(x,0,z);g.rotation.y=i*.7;tree.add(g);B(s,s,s,c,0,s/2,0,g);B(s+.01,s+.01,.04,'#fff',0,s/2,0,g);B(.04,s+.01,s+.01,'#fff',0,s/2,0,g);const lid=new T.Group();lid.position.y=s;g.add(lid);B(s+.03,.05,s+.03,c,0,.02,0,lid);B(.07,.07,.07,'#fff',0,.08,0,lid);lids.push(lid);g.traverse(o=>{o.userData.act='gift:'+i});clickables.push(g)});
 const tl=new T.PointLight('#ffbf7a',1.1,5,2);tl.position.set(-4.6,1.6,-3.4);S.add(tl);
 
 /* coffee cups */
@@ -380,7 +392,7 @@ const ray=new T.Raycaster(),pt=new T.Vector2();let down=null;
 cvs.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 cvs.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=cvs.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);const hit=ray.intersectObjects(clickables,true)[0];if(!hit)return;let o=hit.object;while(o&&!o.userData.act)o=o.parent;if(o)act(o.userData.act)});
 let tt;function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,3200)}
-function act(a){if(a==='tv')return openTV();if(a==='digi')return openDigi();if(a==='port')openPort();else if(a==='arcade')openPW();else if(a.startsWith('wip:'))openArt(+a.split(':')[1]);else if(a==='ipad')openPad();else if(a==='book')openBook();else if(a.startsWith('paint:'))openPaint(+a.split(':')[1]);else if(a==='window')toast('Los Angeles, golden hour. Keep an eye on the sky.');else if(a.startsWith('dog:')){const[,n,l]=a.split(':');toast(n+', '+l)}}
+function act(a){if(a.startsWith('gift:'))return openGift(+a.split(':')[1]);if(a==='tv')return openTV();if(a==='digi')return openDigi();if(a==='port')openPort();else if(a==='arcade')openPW();else if(a.startsWith('wip:'))openArt(+a.split(':')[1]);else if(a==='ipad')openPad();else if(a==='book')openBook();else if(a.startsWith('paint:'))openPaint(+a.split(':')[1]);else if(a==='window')toast('Los Angeles, golden hour. Keep an eye on the sky.');else if(a.startsWith('dog:')){const[,n,l]=a.split(':');toast(n+', '+l)}}
 
 /* ---------- overlays ---------- */
 const ov=$('ov'),ob=$('ob');function show(h){ob.innerHTML=h;ov.hidden=false}function hide(){stopGame();stopGame=()=>{};nav2=null;ov.hidden=true;ob.innerHTML=''}
@@ -428,6 +440,7 @@ function openGame(){nav2=null;show(`<div class="cab"><div class="mq">PEACE WALK<
   game=requestAnimationFrame(tick)};
  game=requestAnimationFrame(tick);stopGame=()=>{cancelAnimationFrame(game);removeEventListener('keydown',key);game=null}}
 let stopGame=()=>{};
+function openGift(i){nav2=null;const [t,c]=GIFTS[i];lids[i].visible=false;show(`<div class="gift"><div class="gbox"><div class="glid"></div></div><div class="gcard"><span>You unwrapped</span><b>${t}</b><div class="gcode">${c}</div><div class="gact"><button id="gcp">Copy code</button><a class="buy" href="https://www.marcblackwellart.com/store" target="_blank" rel="noopener">Shop the store ↗</a></div><p class="note">Use this code at checkout on marcblackwellart.com</p></div></div>`);$('gcp').onclick=async()=>{try{await navigator.clipboard.writeText(c);$('gcp').textContent='Copied!'}catch(e){$('gcp').textContent=c}}}
 function openArt(i){const n=ART.length;const r=()=>{ob.innerHTML=`<div class="frame"><img alt="${NAME(i)}" src="${WXF(ART[i],1400,1100)}"></div><div class="cap"><b>${NAME(i)}</b><div><a class="buy" href="${LINK(i)}" target="_blank" rel="noopener">Buy ↗</a></div></div><div class="ctl"><button id="pv">‹ Prev</button><span>${i+1} of ${n}</span><button id="nx">Next ›</button></div>`;$('pv').onclick=()=>nav2(-1);$('nx').onclick=()=>nav2(1)};nav2=d=>{i=(i+d+n)%n;r()};show('');r()}
 function openPW(){nav2=null;show(`<div class="cab"><div class="mq">PEACE WALK</div><iframe src="${PW}" title="Peace Walk" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe><div class="gp">Peace Walk 3.0. <a href="https://www.marcblackwellart.com/peacewalk" target="_blank" rel="noopener" style="color:#ffd23f">Open it full size ↗</a></div></div>`)}
 function openTV(){nav2=null;show(YT?`<div class="cab"><div class="mq">MB TV</div><iframe src="https://www.youtube.com/embed/videoseries?list=${YT}" title="Marc Blackwell on YouTube" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe></div>`:`<div class="cab"><div class="mq">MB TV</div><div class="tvoff">Channel coming soon</div></div>`)}
