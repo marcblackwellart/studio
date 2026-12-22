@@ -283,7 +283,7 @@ function easel(x,z,ry,seed){const g=new T.Group();g.position.set(x,0,z);g.rotati
 easel(-1.2,-3.5,.25,1);easel(1,-1.2,-.5,2);easel(-.2,3.7,PI-.3,3);
 [[5.92,1.1,-3.5,-PI/2,1.4,1.9,4],[5.92,.8,-2.1,-PI/2,1.1,1.4,5],[2.6,1,4.92,PI,1.6,1.8,6],[1.2,.75,4.92,PI,1.2,1.3,7],[-5.92,.7,-3,PI/2,1,1.2,8]].forEach(([x,y,z,ry,w,h,s])=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;S.add(g);const m=canvasArt(w,h,s,g);m.position.set(0,h/2+.02,.12);m.rotation.x=-.1});
 /* canvas stacks */
-[[-5.93,-.2,PI/2,0],[-5.93,4.2,PI/2,3],[-.8,4.93,PI,6],[3.4,4.93,PI,9],[5.93,1.6,-PI/2,12],[5.93,-4.3,-PI/2,15]].forEach(([x,z,ry,sd])=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;S.add(g);
+[[-3.4,-4.86,0,0],[-5.93,4.2,PI/2,3],[-.8,4.93,PI,6],[3.4,4.93,PI,9],[5.93,1.6,-PI/2,12],[5.93,-4.3,-PI/2,15]].forEach(([x,z,ry,sd])=>{const g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;S.add(g);
  for(let k=0;k<3;k++){const w=.9-k*.15,h=1.1-k*.18;const m=canvasArt(w,h,sd+k,g);m.position.set((k-1)*.12,h/2+.02,.08+k*.07);m.rotation.x=-.12}});
 /* arcade */
 const cab=new T.Group();cab.position.set(4.3,0,4.45);cab.rotation.y=PI;S.add(cab);const ak=M('#141016',{roughness:.5});
