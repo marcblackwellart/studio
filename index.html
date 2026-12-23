@@ -478,8 +478,8 @@ function openPaint(i){const n=PAINT.length;const r=()=>{ob.innerHTML=`<div class
 function size(){const w=innerWidth,h=innerHeight;if(typeof css!=='undefined')css.setSize(w,h);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?70:58;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 const clock=new T.Clock(),ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2,red=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function clampCam(){const p=cam.position;if(p.x>6.1&&p.z>4.1){p.x=Math.max(6.4,Math.min(p.x,13.7));p.z=Math.min(11.7,p.z);p.y=Math.max(.4,Math.min(4.1,p.y))}else if(p.x>6.1){p.x=Math.min(p.x,19.7);p.z=Math.max(-3.7,Math.min(3.7,p.z));p.y=Math.max(.4,Math.min(4.1,p.y))}else{p.x=Math.max(-5.7,Math.min(p.x,5.75));p.z=Math.max(-4.75,Math.min(4.75,p.z));p.y=Math.max(.35,Math.min(3.7,p.y))}}
-let dnF=0;const DAY=1200,skyDay=new T.Color('#ffffff'),skyNight=new T.Color('#3a3f7a'),fogDay=new T.Color('#2a1626'),fogNight=new T.Color('#0b0d1c'),bgDay=new T.Color('#120e0c'),bgNight=new T.Color('#06070d');
-function dayNight(){const ph=(Date.now()/1000%DAY)/DAY,k=(1-Math.cos(ph*PI*2))/2;
+let dnF=0;const DAY=1200,skyDay=new T.Color('#ffffff'),skyNight=new T.Color('#141838'),fogDay=new T.Color('#2a1626'),fogNight=new T.Color('#0b0d1c'),bgDay=new T.Color('#120e0c'),bgNight=new T.Color('#06070d');
+function dayNight(){const ph=(Date.now()/1000%DAY)/DAY,k=location.hash==='#night'?1:location.hash==='#day'?0:(1-Math.cos(ph*PI*2))/2;R.toneMappingExposure=1.05-.3*k;
  sky.material.color.copy(skyDay).lerp(skyNight,k);S.fog.color.copy(fogDay).lerp(fogNight,k);S.background.copy(bgDay).lerp(bgNight,k);
  hemi.intensity=.55-.33*k;amb.intensity=.25-.1*k;sun.intensity=1.3*(1-k);bulb.intensity=.8+.6*k;fl2.intensity=1+.5*k;tl.intensity=1.1+.6*k;spot.intensity=3+1.5*k}
 function loop(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
