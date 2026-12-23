@@ -215,7 +215,7 @@ const CY=(rt,rb,h,m,x,y,z,p=S,seg=16)=>{const o=new T.Mesh(new T.CylinderGeometr
 const SP=(r,m,x,y,z,p=S,sx=1,sy=1,sz=1)=>{const o=new T.Mesh(new T.SphereGeometry(r,18,14),typeof m==='string'?M(m):m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o};
 const clickables=[];const tag=(o,act)=>{o.userData.act=act;clickables.push(o);return o};
 
-S.add(new T.HemisphereLight('#ffd9b0','#3a2a2a',.55));S.add(new T.AmbientLight('#ffe8d6',.25));
+const hemi=new T.HemisphereLight('#ffd9b0','#3a2a2a',.55),amb=new T.AmbientLight('#ffe8d6',.25);S.add(hemi,amb);
 const sun=new T.DirectionalLight('#ffb27a',1.3);sun.position.set(-1,3,-9);sun.target.position.set(1,0,2);S.add(sun,sun.target);
 
 /* studio shell */
@@ -478,6 +478,10 @@ function openPaint(i){const n=PAINT.length;const r=()=>{ob.innerHTML=`<div class
 function size(){const w=innerWidth,h=innerHeight;if(typeof css!=='undefined')css.setSize(w,h);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<600?70:58;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
 const clock=new T.Clock(),ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2,red=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function clampCam(){const p=cam.position;if(p.x>6.1&&p.z>4.1){p.x=Math.max(6.4,Math.min(p.x,13.7));p.z=Math.min(11.7,p.z);p.y=Math.max(.4,Math.min(4.1,p.y))}else if(p.x>6.1){p.x=Math.min(p.x,19.7);p.z=Math.max(-3.7,Math.min(3.7,p.z));p.y=Math.max(.4,Math.min(4.1,p.y))}else{p.x=Math.max(-5.7,Math.min(p.x,5.75));p.z=Math.max(-4.75,Math.min(4.75,p.z));p.y=Math.max(.35,Math.min(3.7,p.y))}}
+let dnF=0;const DAY=1200,skyDay=new T.Color('#ffffff'),skyNight=new T.Color('#3a3f7a'),fogDay=new T.Color('#2a1626'),fogNight=new T.Color('#0b0d1c'),bgDay=new T.Color('#120e0c'),bgNight=new T.Color('#06070d');
+function dayNight(){const ph=(Date.now()/1000%DAY)/DAY,k=(1-Math.cos(ph*PI*2))/2;
+ sky.material.color.copy(skyDay).lerp(skyNight,k);S.fog.color.copy(fogDay).lerp(fogNight,k);S.background.copy(bgDay).lerp(bgNight,k);
+ hemi.intensity=.55-.33*k;amb.intensity=.25-.1*k;sun.intensity=1.3*(1-k);bulb.intensity=.8+.6*k;fl2.intensity=1+.5*k;tl.intensity=1.1+.6*k;spot.intensity=3+1.5*k}
 function loop(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
  if(tw){tw.t=Math.min(1,tw.t+dt/1.3);const e=ease(tw.t);cam.position.lerpVectors(tw.p0,tw.p1,e);ctl.target.lerpVectors(tw.t0,tw.t1,e);if(tw.t>=1)tw=null}
  ctl.update();clampCam();
@@ -486,7 +490,7 @@ function loop(){const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   if(!run.on&&t>run.next){run={on:true,t:0,fly:Math.random()<.4,next:0};runner.visible=true}
   if(run.on){run.t+=dt;const x=-7+run.t*(run.fly?2.6:1.1);runner.material.map=run.fly?rT[2]:rT[Math.floor(run.t*5)%2];
    runner.position.set(x,run.fly?2.6+Math.sin(run.t*2)*.5:.7+Math.abs(Math.sin(run.t*10))*.04,-6.6);if(x>4){run.on=false;runner.visible=false;run.next=t+14+Math.random()*16}}}
- R.render(S,cam);tvTick();requestAnimationFrame(loop)}
+ if(++dnF%30===1)dayNight();R.render(S,cam);tvTick();requestAnimationFrame(loop)}
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{$('load').remove();loop()});
 }
 </script>
