@@ -335,6 +335,18 @@ const gs=new T.Mesh(new T.PlaneGeometry(.58,.44),new T.MeshBasicMaterial({map:te
 const mq=new T.Mesh(new T.PlaneGeometry(.66,.2),new T.MeshBasicMaterial({map:tex(textTex([['PEACE WALK','900 150px Impact,Archivo,sans-serif',190]],1024,300,'#ffd23f','#141016'))}));mq.position.set(0,1.75,.07);cab.add(mq);B(.72,.24,.12,ak,0,1.75,0,cab);
 const al=new T.PointLight('#ff4f8b',.7,3,2);al.position.set(4.3,1.5,3.8);S.add(al);tag(cab,'arcade');
 
+/* wall clock, Pacific time */
+const clkC=cv(256,256),clkX=clkC.getContext('2d'),clkT=new T.CanvasTexture(clkC);clkT.encoding=T.sRGBEncoding;
+const laFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'numeric',second:'numeric',hour12:false});
+function laTime(){const o={};laFmt.formatToParts(new Date()).forEach(p=>o[p.type]=+p.value);return {h:o.hour%24,m:o.minute,s:o.second}}
+function drawClock(){const x=clkX,{h,m,s:sec}=laTime();x.fillStyle='#f4f1ea';x.fillRect(0,0,256,256);x.save();x.translate(128,128);
+ for(let i=0;i<60;i++){x.save();x.rotate(i*PI/30);x.fillStyle='#151515';const big=i%5===0;x.fillRect(-(big?3:1),-118,big?6:2,big?18:8);x.restore()}
+ x.fillStyle='#151515';x.font='800 20px Archivo,sans-serif';x.textAlign='center';x.fillText('LOS ANGELES',0,52);x.font='600 13px Archivo,sans-serif';x.fillStyle='#ff4f8b';x.fillText('PACIFIC TIME',0,70);
+ const hand=(a,len,w,col)=>{x.save();x.rotate(a);x.fillStyle=col;x.beginPath();x.roundRect?x.roundRect(-w/2,-len,w,len+14,w/2):x.rect(-w/2,-len,w,len+14);x.fill();x.restore()};
+ hand((h%12+m/60)*PI/6,62,9,'#151515');hand((m+sec/60)*PI/30,92,6,'#151515');hand(sec*PI/30,100,2,'#ff4f8b');x.fillStyle='#ff4f8b';x.beginPath();x.arc(0,0,6,0,PI*2);x.fill();x.restore();clkT.needsUpdate=true}
+drawClock();setInterval(drawClock,1000);
+{const g=new T.Group();g.position.set(3.1,3.42,-4.96);S.add(g);const rim=CY(.34,.34,.06,'#151515',0,0,0,g,40);rim.rotation.x=PI/2;
+ const face=new T.Mesh(new T.CircleGeometry(.3,48),new T.MeshBasicMaterial({map:clkT}));face.position.z=.035;g.add(face);g.traverse(o=>o.userData.act='clock');clickables.push(g)}
 /* TV */
 const tvC=(()=>{const c=cv(480,270),x=c.getContext('2d');x.scale(3,3);x.fillStyle='#0b0b12';x.fillRect(0,0,160,90);['#ff4f8b','#ffd23f','#2ec4b6','#3a86ff','#ff7b25','#ffffff'].forEach((col,i)=>{x.fillStyle=col;x.fillRect(Math.round(i*160/6),0,27,58)});x.fillStyle='#111';x.fillRect(0,58,160,32);x.fillStyle='#fff';x.font='bold 16px monospace';x.textAlign='center';x.fillText('MB TV',80,80);return c})();
 const tv=new T.Group();tv.position.set(-1.3,2.25,4.97);tv.rotation.y=PI;S.add(tv);B(1.7,1,.08,'#0c0c0c',0,0,-.04,tv);const tvs=new T.Mesh(new T.PlaneGeometry(1.56,.88),new T.MeshBasicMaterial({map:pix(tvC)}));tvs.position.z=.006;tv.add(tvs);tag(tv,'tv');
@@ -418,7 +430,7 @@ const ray=new T.Raycaster(),pt=new T.Vector2();let down=null;
 cvs.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
 cvs.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=cvs.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam);const hit=ray.intersectObjects(clickables,true)[0];if(!hit)return;let o=hit.object;while(o&&!o.userData.act)o=o.parent;if(o)act(o.userData.act)});
 let tt;function toast(s){const t=$('toast');t.textContent=s;t.style.opacity=1;clearTimeout(tt);tt=setTimeout(()=>t.style.opacity=0,3200)}
-function act(a){if(a.startsWith('real:'))return openReal(+a.split(':')[1]);if(a==='wipx')return toast('Work in progress. Not done yet.');if(a==='blank')return toast('A blank canvas, waiting on the next idea.');if(a.startsWith('gift:'))return openGift(+a.split(':')[1]);if(a==='tv')return openTV();if(a==='digi')return openDigi();if(a==='port')openPort();else if(a==='arcade')openPW();else if(a.startsWith('wip:'))openArt(+a.split(':')[1]);else if(a==='ipad')openPad();else if(a==='book')openBook();else if(a.startsWith('paint:'))openPaint(+a.split(':')[1]);else if(a==='window')toast('Los Angeles, golden hour. Keep an eye on the sky.');else if(a.startsWith('dog:')){const[,n,l]=a.split(':');toast(n+', '+l)}}
+function act(a){if(a==='clock'){const t=new Date().toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'});return toast('It\'s '+t+' in Los Angeles.')}if(a.startsWith('real:'))return openReal(+a.split(':')[1]);if(a==='wipx')return toast('Work in progress. Not done yet.');if(a==='blank')return toast('A blank canvas, waiting on the next idea.');if(a.startsWith('gift:'))return openGift(+a.split(':')[1]);if(a==='tv')return openTV();if(a==='digi')return openDigi();if(a==='port')openPort();else if(a==='arcade')openPW();else if(a.startsWith('wip:'))openArt(+a.split(':')[1]);else if(a==='ipad')openPad();else if(a==='book')openBook();else if(a.startsWith('paint:'))openPaint(+a.split(':')[1]);else if(a==='window')toast('Los Angeles, golden hour. Keep an eye on the sky.');else if(a.startsWith('dog:')){const[,n,l]=a.split(':');toast(n+', '+l)}}
 
 /* ---------- overlays ---------- */
 const ov=$('ov'),ob=$('ob');function show(h){ob.innerHTML=h;ov.hidden=false}function hide(){stopGame();stopGame=()=>{};nav2=null;ov.hidden=true;ob.innerHTML=''}
