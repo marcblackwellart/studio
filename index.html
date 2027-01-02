@@ -209,7 +209,7 @@ function runnerC(frame){const c=cv(256,384),x=c.getContext('2d');x.translate(128
 /* ---------- scene ---------- */
 const cvs=$('c'),R=new T.WebGLRenderer({canvas:cvs,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.25;
 const S=new T.Scene();S.background=new T.Color('#120e0c');S.fog=new T.Fog('#2a1626',14,30);
-const cam=new T.PerspectiveCamera(58,1,.05,80);cam.position.set(4.6,2.4,4.2);
+const cam=new T.PerspectiveCamera(58,1,.05,80);window.__cam=cam;cam.position.set(4.6,2.4,4.2);
 const ctl=new T.OrbitControls(cam,cvs);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.target.set(-.6,1.3,-2.4);ctl.maxPolarAngle=PI*.62;ctl.minDistance=.4;ctl.maxDistance=7;ctl.screenSpacePanning=true;
 const MC={};const M=(c,o={})=>{const k=c+JSON.stringify(o);return MC[k]||(MC[k]=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o)))};
 const B=(w,h,d,m,x,y,z,p=S)=>{const o=new T.Mesh(new T.BoxGeometry(w,h,d),typeof m==='string'?M(m):m);o.position.set(x,y,z);p.add(o);return o};
@@ -610,6 +610,7 @@ function size(){const w=innerWidth,h=innerHeight;if(typeof css!=='undefined')css
 const clock=new T.Clock(),ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2,red=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function clampCam(){const p=cam.position;if(p.x<6.1&&p.z<-4.95){p.x=Math.max(-5.8,Math.min(p.x,1.4));p.z=Math.max(-8.4,p.z);p.y=Math.max(.35,Math.min(3.7,p.y));return}if(p.x>6.1&&p.z>4.1){p.x=Math.max(6.4,Math.min(p.x,13.7));p.z=Math.min(11.7,p.z);p.y=Math.max(.4,Math.min(4.1,p.y))}else if(p.x>6.1){p.x=Math.min(p.x,19.7);p.z=Math.max(-3.7,Math.min(3.7,p.z));p.y=Math.max(.4,Math.min(4.1,p.y))}else{p.x=Math.max(-5.7,Math.min(p.x,5.75));p.z=Math.max(p.x>-2.1&&p.x<-1?-4.94:-4.75,Math.min(4.75,p.z));p.y=Math.max(.35,Math.min(3.7,p.y))}}
 const keys={};
+{const cvEl=cvs;cvEl.tabIndex=0;cvEl.style.outline='none';const grab=()=>{try{window.focus();cvEl.focus({preventScroll:true})}catch(e){}};addEventListener('pointerdown',grab,true);addEventListener('mouseenter',grab);document.addEventListener('mouseover',grab,{once:true});setTimeout(grab,300)}
 addEventListener('keydown',e=>{if(!ov.hidden)return;const k=e.key.toLowerCase();if(['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k)){keys[k]=1;tw=null;e.preventDefault()}if(k==='shift')keys.shift=1});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete keys[k];if(k==='shift')delete keys.shift});
 addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
